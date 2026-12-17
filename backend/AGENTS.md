@@ -46,7 +46,8 @@ Cada módulo funcional reside en `src/{módulo}/` y debe contener:
 
 1. **Aislamiento Multi-Tenant Estricto:**
    - En todos los endpoints del panel de usuario, **TODA consulta a la base de datos debe incluir `userId`**.
-   - Usa el decorador `@CurrentUser() userId: Types.ObjectId` en los controladores para obtener el usuario autenticado.
+   - El `userId` corresponde al **correo electrónico unívoco (`string`)** del usuario autenticado (normalizado en minúsculas), resuelto desde el token JWT de Auth0 (claims o `/userinfo`) mediante `JwtAuthMiddleware` y `UserIdentityResolver`.
+   - Usa el decorador `@CurrentUser() userId: string` en los controladores para obtener el correo del usuario autenticado.
 2. **Garantía Física de un solo Snapshot Activo:**
    - Nunca intentes eliminar o alterar el índice parcial de MongoDB en `Snapshot`:
 

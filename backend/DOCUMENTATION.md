@@ -77,7 +77,7 @@ erDiagram
 
     Site {
         ObjectId _id PK "Identificador único"
-        ObjectId userId "Dueño del sitio"
+        string userId "Correo electrónico unívoco del dueño del sitio"
         string name "Nombre visible"
         string url "Dirección web a rastrear"
         int depth "Nivel de profundidad"
@@ -92,7 +92,7 @@ erDiagram
     Snapshot {
         ObjectId _id PK "Identificador del snapshot"
         ObjectId siteId FK "Sitio al que pertenece"
-        ObjectId userId "Dueño"
+        string userId "Correo electrónico unívoco del dueño"
         string status "pending, running, completed, failed"
         string trigger "manual o scheduled"
         SnapshotConfigUsed configUsed "Copia exacta de cómo estaba configurado"
@@ -105,6 +105,7 @@ erDiagram
 
     CrawlDocument {
         ObjectId _id PK "Identificador del documento"
+        string userId "Correo electrónico unívoco del dueño"
         ObjectId siteId FK "Sitio"
         ObjectId snapshotId FK "Snapshot en que nació"
         string name "Título de la página"
@@ -199,7 +200,7 @@ flowchart TD
 ### Detalle de cada paso del Crawler
 
 1. **Recepción del trabajo:**
-   Redis le entrega al Worker un paquete con `{ siteId, snapshotId, userId }`.
+   Redis le entrega al Worker un paquete con `{ siteId, snapshotId, userId }` (donde `userId` es el correo electrónico del propietario).
 2. **Cambio de estado a "En marcha":**
    El snapshot se marca como `running` y se registra la fecha y hora de inicio (`startedAt`).
 3. **El Algoritmo de Exploración (BFS - Breadth-First Search):**

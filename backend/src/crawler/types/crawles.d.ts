@@ -21,7 +21,7 @@ export interface DiscoveredLinks {
 }
 
 export interface PersistDocumentData {
-  userId: Types.ObjectId;
+  userId: string;
   siteId: Types.ObjectId;
   snapshotId: Types.ObjectId;
   extractedData: ExtractedData;

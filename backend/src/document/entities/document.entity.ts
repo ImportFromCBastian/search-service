@@ -17,8 +17,8 @@ export const CrawlInfoSchema = SchemaFactory.createForClass(CrawlInfo);
 
 @Schema({ collection: 'documents', timestamps: { createdAt: true, updatedAt: false } })
 export class CrawlDocument {
-  @Prop({ type: Types.ObjectId, required: true })
-  userId!: Types.ObjectId;
+  @Prop({ type: String, required: true, trim: true, lowercase: true })
+  userId!: string;
 
   @Prop({ type: Types.ObjectId, ref: 'Site', required: true })
   siteId!: Types.ObjectId;

@@ -1,16 +1,13 @@
 import { createParamDecorator, type ExecutionContext, UnauthorizedException } from '@nestjs/common';
-import { Types } from 'mongoose';
 import type { AuthUser } from '../../authz/auth-user.interface';
-
-export const DEFAULT_USER_ID = new Types.ObjectId('66f000000000000000000001');
 
 export type CurrentUserProperty = keyof AuthUser | 'user' | 'all';
 
 /**
  * Decorador para inyectar datos del usuario autenticado en los controladores.
  *
- * - `@CurrentUser()`: Retorna por defecto `user.userId` (Types.ObjectId) para compatibilidad con servicios y Mongoose.
- * - `@CurrentUser('sub')`: Retorna el identificador de Auth0.
+ * - `@CurrentUser()`: Retorna por defecto `user.userId` (correo electrónico del usuario en minúsculas).
+ * - `@CurrentUser('sub')`: Retorna el identificador `sub` de Auth0.
  * - `@CurrentUser('email')`: Retorna el email del usuario.
  * - `@CurrentUser('user')` / `@CurrentUser('all')`: Retorna el objeto completo `AuthUser`.
  */
@@ -20,17 +17,19 @@ export const CurrentUser = createParamDecorator(
     const user = request.user as AuthUser | undefined;
 
     if (!user) {
-      // Soporte para pruebas locales / scripts en desarrollo si se provee x-user-id
+      // Soporte para pruebas locales en desarrollo si se provee el header 'x-user-id' con un correo
       if (process.env.NODE_ENV !== 'production' && request.headers?.['x-user-id']) {
         const headerId = request.headers['x-user-id'];
-        if (typeof headerId === 'string' && Types.ObjectId.isValid(headerId)) {
+        if (typeof headerId === 'string' && headerId.trim().length > 0) {
+          const email = headerId.trim().toLowerCase();
           return prop === 'user' || prop === 'all'
             ? {
-                userId: new Types.ObjectId(headerId),
-                sub: `dev|${headerId}`,
+                userId: email,
+                email,
+                sub: `dev|${email}`,
                 payload: {},
               }
-            : new Types.ObjectId(headerId);
+            : email;
         }
       }
 
@@ -45,7 +44,7 @@ export const CurrentUser = createParamDecorator(
       return user[prop];
     }
 
-    // Por defecto, retorna el Types.ObjectId asociado al usuario
+    // Por defecto, retorna el correo electrónico unívoco del usuario
     return user.userId;
   },
 );

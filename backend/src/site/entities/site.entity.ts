@@ -22,8 +22,8 @@ export const LastSnapshotSummarySchema = SchemaFactory.createForClass(LastSnapsh
 
 @Schema({ collection: 'sites', timestamps: true })
 export class Site {
-  @Prop({ type: Types.ObjectId, required: true })
-  userId!: Types.ObjectId;
+  @Prop({ type: String, required: true, trim: true, lowercase: true })
+  userId!: string;
 
   @Prop({ type: String, required: true, trim: true })
   name!: string;

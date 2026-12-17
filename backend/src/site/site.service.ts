@@ -17,7 +17,7 @@ export class SiteService {
     private readonly snapshotService: SnapshotService,
   ) {}
 
-  async create(userId: Types.ObjectId, createSiteDto: CreateSiteDto) {
+  async create(userId: string, createSiteDto: CreateSiteDto) {
     const { rawKey, hash, prefix } = generateApiKey();
     const siteId = new Types.ObjectId();
 
@@ -52,12 +52,12 @@ export class SiteService {
     return {
       ...siteObj,
       _id: site._id.toString(),
-      userId: site.userId.toString(),
+      userId: site.userId,
       apiKey: rawKey,
     };
   }
 
-  async findAllBySite(userId: Types.ObjectId, siteId: Types.ObjectId, query: QuerySnapshotDto) {
+  async findAllBySite(userId: string, siteId: Types.ObjectId, query: QuerySnapshotDto) {
     // Validar existencia y propiedad del sitio
     await this.findOne(userId, siteId);
 
@@ -100,11 +100,11 @@ export class SiteService {
       .exec();
   }
 
-  async findAllByUser(userId: Types.ObjectId): Promise<SiteDocument[]> {
+  async findAllByUser(userId: string): Promise<SiteDocument[]> {
     return (await this.siteModel.find({ userId }).lean().exec()) as SiteDocument[];
   }
 
-  async findAll(userId: Types.ObjectId, pagination: PaginationDto) {
+  async findAll(userId: string, pagination: PaginationDto) {
     const skip = (pagination.page - 1) * pagination.limit;
     const filter = { userId };
 
@@ -128,7 +128,7 @@ export class SiteService {
     };
   }
 
-  async findOne(userId: Types.ObjectId, id: Types.ObjectId) {
+  async findOne(userId: string, id: Types.ObjectId) {
     const site = await this.siteModel.findOne({ _id: id, userId }).lean().exec();
 
     if (!site) {
@@ -138,7 +138,7 @@ export class SiteService {
     return site;
   }
 
-  async update(userId: Types.ObjectId, id: Types.ObjectId, updateSiteDto: UpdateSiteDto) {
+  async update(userId: string, id: Types.ObjectId, updateSiteDto: UpdateSiteDto) {
     const updated = await this.siteModel
       .findOneAndUpdate(
         { _id: id, userId },
@@ -155,7 +155,7 @@ export class SiteService {
     return updated;
   }
 
-  async remove(userId: Types.ObjectId, id: Types.ObjectId) {
+  async remove(userId: string, id: Types.ObjectId) {
     const deleted = await this.siteModel.findOneAndDelete({ _id: id, userId }).exec();
 
     if (!deleted) {
@@ -168,7 +168,7 @@ export class SiteService {
     return { success: true, message: `Sitio ${id} y sus datos relacionados eliminados` };
   }
 
-  async regenerateApiKey(userId: Types.ObjectId, id: Types.ObjectId) {
+  async regenerateApiKey(userId: string, id: Types.ObjectId) {
     const { rawKey, hash, prefix } = generateApiKey();
 
     const site = await this.siteModel

@@ -19,7 +19,7 @@ export type SnapshotConfigUsedResponse = z.infer<typeof SnapshotConfigUsedRespon
 export const SnapshotResponseSchema = z.object({
   _id: z.string().describe('ID único del snapshot'),
   siteId: z.string().describe('ID del sitio asociado'),
-  userId: z.string().describe('ID del usuario propietario'),
+  userId: z.string().describe('Correo electrónico del usuario propietario'),
   status: z.enum(SNAPSHOT_STATUSES).describe('Estado de la ejecución del snapshot'),
   trigger: z.enum(SNAPSHOT_TRIGGERS).describe('Modo de disparo: manual o programado'),
   configUsed: SnapshotConfigUsedResponseSchema.describe(

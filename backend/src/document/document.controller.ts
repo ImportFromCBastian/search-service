@@ -1,5 +1,12 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiSecurity, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiSecurity,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { CurrentSite } from '../shared/decorators/current-site.decorator';
 import { CurrentUser } from '../shared/decorators/current-user.decorator';
@@ -17,6 +24,7 @@ export class DocumentController {
   constructor(private readonly documentService: DocumentService) {}
 
   @Get()
+  @ApiBearerAuth('bearer')
   @ApiOperation({
     summary: 'Consultar y buscar documentos indexados del usuario con filtros y paginación',
   })
@@ -25,36 +33,23 @@ export class DocumentController {
     description: 'Lista paginada de documentos',
     type: [DocumentResponseDto],
   })
-  async findAll(@CurrentUser() userId: Types.ObjectId, @Query() query: QueryDocumentDto) {
+  async findAll(@CurrentUser() userId: string, @Query() query: QueryDocumentDto) {
     return this.documentService.findAll(userId, query);
   }
 
-  @Get('/search')
-  @UseGuards(ApiKeyGuard)
-  @ApiSecurity('api-key')
-  @ApiOperation({
-    summary: 'API Pública de búsqueda en vivo para sitios web cliente (autenticado por x-api-key)',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Resultados de búsqueda en el snapshot activo',
-    type: [DocumentResponseDto],
-  })
-  async searchPublic(@CurrentSite() site: SiteDocument, @Query() query: QueryDocumentDto) {
-    return this.documentService.searchPublic(site._id, query);
-  }
-
   @Get('search')
+  @ApiBearerAuth('bearer')
   @ApiOperation({
     summary:
       'Buscar una keyphrase entre los documentos del snapshot publicado de cada sitio del usuario',
   })
   @ApiResponse({ status: 200, description: 'Resultados de búsqueda con snippet resaltado' })
-  async search(@CurrentUser() userId: Types.ObjectId, @Query() query: SearchDocumentDto) {
+  async search(@CurrentUser() userId: string, @Query() query: SearchDocumentDto) {
     return this.documentService.search(userId, query);
   }
 
   @Get(':id')
+  @ApiBearerAuth('bearer')
   @ApiOperation({ summary: 'Obtener detalle completo de un documento indexado' })
   @ApiParam({
     name: 'id',
@@ -64,10 +59,7 @@ export class DocumentController {
   })
   @ApiResponse({ status: 200, description: 'Detalle del documento', type: DocumentResponseDto })
   @ApiResponse({ status: 400, description: 'ID con formato inválido' })
-  async findOne(
-    @CurrentUser() userId: Types.ObjectId,
-    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-  ) {
+  async findOne(@CurrentUser() userId: string, @Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.documentService.findOne(userId, id);
   }
 }

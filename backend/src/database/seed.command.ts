@@ -4,10 +4,11 @@ import type { Model } from 'mongoose';
 import { AppModule } from '../app.module';
 import { type CrawlLogDocument } from '../crawl-log/entities/crawl-log.entity';
 import { CrawlDocument, type CrawledHydratedDocument } from '../document/entities/document.entity';
-import { DEFAULT_USER_ID } from '../shared/decorators/current-user.decorator';
 import { generateApiKey } from '../shared/utils/api-key.util';
 import { type SiteDocument } from '../site/entities/site.entity';
 import { type SnapshotDocument } from '../snapshot/entities/snapshot.entity';
+
+const SEED_USER_EMAIL = 'dev@search-service.local';
 
 async function run() {
   const shouldReset = process.argv.includes('--reset');
@@ -37,7 +38,7 @@ async function run() {
     const { hash, prefix } = generateApiKey();
 
     const site = await siteModel.create({
-      userId: DEFAULT_USER_ID,
+      userId: SEED_USER_EMAIL,
       name: 'Sitio de prueba',
       url: 'https://example.com',
       depth: 2,
@@ -49,7 +50,7 @@ async function run() {
     });
 
     const snapshot = await snapshotModel.create({
-      userId: DEFAULT_USER_ID,
+      userId: SEED_USER_EMAIL,
       siteId: site._id,
       status: 'completed',
       trigger: 'manual',
@@ -68,7 +69,7 @@ async function run() {
 
     await documentModel.create([
       {
-        userId: DEFAULT_USER_ID,
+        userId: SEED_USER_EMAIL,
         siteId: site._id,
         snapshotId: snapshot._id,
         name: 'Página de ejemplo',

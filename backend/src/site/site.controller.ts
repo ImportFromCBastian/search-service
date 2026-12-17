@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { CurrentUser } from '../shared/decorators/current-user.decorator';
 import { DeleteResponseDto } from '../shared/dto/delete-response.dto';
@@ -13,6 +13,7 @@ import { UpdateSiteDto } from './dto/update-site.dto';
 import { SiteService } from './site.service';
 
 @ApiTags('sites')
+@ApiBearerAuth('bearer')
 @Controller('sites')
 export class SiteController {
   constructor(private readonly siteService: SiteService) {}
@@ -27,7 +28,7 @@ export class SiteController {
       'Sitio registrado exitosamente. Incluye la API Key secreta en texto plano (única vez).',
     type: SiteCreatedResponseDto,
   })
-  async create(@CurrentUser() userId: Types.ObjectId, @Body() createSiteDto: CreateSiteDto) {
+  async create(@CurrentUser() userId: string, @Body() createSiteDto: CreateSiteDto) {
     return this.siteService.create(userId, createSiteDto);
   }
 
@@ -37,7 +38,7 @@ export class SiteController {
       'Listar todos los sitios del usuario actual con paginación y estado del último snapshot',
   })
   @ApiResponse({ status: 200, description: 'Listado de sitios', type: [SiteResponseDto] })
-  async findAll(@CurrentUser() userId: Types.ObjectId, @Query() pagination: PaginationDto) {
+  async findAll(@CurrentUser() userId: string, @Query() pagination: PaginationDto) {
     return this.siteService.findAll(userId, pagination);
   }
   @Get(':id/snapshots')
@@ -51,7 +52,7 @@ export class SiteController {
   @ApiResponse({ status: 200, description: 'Historial de snapshots', type: [SnapshotResponseDto] })
   @ApiResponse({ status: 400, description: 'ID con formato inválido' })
   async findAllBySite(
-    @CurrentUser() userId: Types.ObjectId,
+    @CurrentUser() userId: string,
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Query() query: QuerySnapshotDto,
   ) {
@@ -68,10 +69,7 @@ export class SiteController {
   })
   @ApiResponse({ status: 200, description: 'Detalle del sitio', type: SiteResponseDto })
   @ApiResponse({ status: 400, description: 'ID con formato inválido' })
-  async findOne(
-    @CurrentUser() userId: Types.ObjectId,
-    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-  ) {
+  async findOne(@CurrentUser() userId: string, @Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.siteService.findOne(userId, id);
   }
 
@@ -86,7 +84,7 @@ export class SiteController {
   @ApiResponse({ status: 200, description: 'Sitio actualizado', type: SiteResponseDto })
   @ApiResponse({ status: 400, description: 'ID con formato inválido' })
   async update(
-    @CurrentUser() userId: Types.ObjectId,
+    @CurrentUser() userId: string,
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Body() updateSiteDto: UpdateSiteDto,
   ) {
@@ -109,10 +107,7 @@ export class SiteController {
     type: DeleteResponseDto,
   })
   @ApiResponse({ status: 400, description: 'ID con formato inválido' })
-  async remove(
-    @CurrentUser() userId: Types.ObjectId,
-    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-  ) {
+  async remove(@CurrentUser() userId: string, @Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.siteService.remove(userId, id);
   }
 
@@ -126,7 +121,7 @@ export class SiteController {
   })
   @ApiResponse({ status: 400, description: 'ID con formato inválido' })
   async regenerateApiKey(
-    @CurrentUser() userId: Types.ObjectId,
+    @CurrentUser() userId: string,
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
   ) {
     return this.siteService.regenerateApiKey(userId, id);

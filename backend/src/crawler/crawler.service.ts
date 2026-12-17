@@ -14,11 +14,7 @@ export class CrawlerService {
     @InjectQueue(CRAWLER_QUEUE_NAME) private readonly crawlerQueue: Queue<CrawlJobData>,
   ) {}
 
-  async enqueueCrawlJob(
-    siteId: Types.ObjectId,
-    snapshotId: Types.ObjectId,
-    userId: Types.ObjectId,
-  ) {
+  async enqueueCrawlJob(siteId: Types.ObjectId, snapshotId: Types.ObjectId, userId: string) {
     this.logger.log(`Encolando job de crawl para siteId=${siteId}, snapshotId=${snapshotId}`);
 
     const job = await this.crawlerQueue.add(
@@ -26,7 +22,7 @@ export class CrawlerService {
       {
         siteId: siteId.toString(),
         snapshotId: snapshotId.toString(),
-        userId: userId.toString(),
+        userId,
       },
       {
         jobId: snapshotId.toString(),

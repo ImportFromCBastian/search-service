@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { CurrentUser } from '../shared/decorators/current-user.decorator';
 import { DeleteResponseDto } from '../shared/dto/delete-response.dto';
@@ -10,6 +10,7 @@ import { SnapshotResponseDto } from './dto/snapshot-response.dto';
 import { SnapshotService } from './snapshot.service';
 
 @ApiTags('snapshots')
+@ApiBearerAuth('bearer')
 @Controller('snapshots')
 export class SnapshotController {
   constructor(private readonly snapshotService: SnapshotService) {}
@@ -23,10 +24,7 @@ export class SnapshotController {
     description: 'Snapshot iniciado exitosamente',
     type: SnapshotResponseDto,
   })
-  async create(
-    @CurrentUser() userId: Types.ObjectId,
-    @Body() createSnapshotDto: CreateSnapshotDto,
-  ) {
+  async create(@CurrentUser() userId: string, @Body() createSnapshotDto: CreateSnapshotDto) {
     return this.snapshotService.create(userId, createSnapshotDto);
   }
 
@@ -40,10 +38,7 @@ export class SnapshotController {
   })
   @ApiResponse({ status: 200, description: 'Detalle del snapshot', type: SnapshotResponseDto })
   @ApiResponse({ status: 400, description: 'ID con formato inválido' })
-  async findOne(
-    @CurrentUser() userId: Types.ObjectId,
-    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-  ) {
+  async findOne(@CurrentUser() userId: string, @Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.snapshotService.findOne(userId, id);
   }
 
@@ -56,10 +51,7 @@ export class SnapshotController {
     example: '66f000000000000000000002',
   })
   @ApiResponse({ status: 400, description: 'ID con formato inválido' })
-  async cancel(
-    @CurrentUser() userId: Types.ObjectId,
-    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-  ) {
+  async cancel(@CurrentUser() userId: string, @Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.snapshotService.cancel(userId, id);
   }
 
@@ -79,10 +71,7 @@ export class SnapshotController {
     type: DeleteResponseDto,
   })
   @ApiResponse({ status: 400, description: 'ID con formato inválido' })
-  async remove(
-    @CurrentUser() userId: Types.ObjectId,
-    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-  ) {
+  async remove(@CurrentUser() userId: string, @Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.snapshotService.remove(userId, id);
   }
 
@@ -103,10 +92,7 @@ export class SnapshotController {
   })
   @ApiResponse({ status: 400, description: 'Solo se puede publicar un snapshot completado' })
   @ApiResponse({ status: 404, description: 'Snapshot no encontrado' })
-  async publish(
-    @CurrentUser() userId: Types.ObjectId,
-    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-  ) {
+  async publish(@CurrentUser() userId: string, @Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.snapshotService.publish(userId, id);
   }
 
@@ -128,7 +114,7 @@ export class SnapshotController {
   @ApiResponse({ status: 400, description: 'El snapshot no está publicado' })
   @ApiResponse({ status: 404, description: 'Snapshot no encontrado' })
   async unpublish(
-    @CurrentUser() userId: Types.ObjectId,
+    @CurrentUser() userId: string,
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
   ) {
     return this.snapshotService.unpublish(userId, id);
@@ -144,7 +130,7 @@ export class SnapshotController {
   })
   @ApiResponse({ status: 400, description: 'Datos de entrada inválidos' })
   @ApiResponse({ status: 404, description: 'Algunos snapshots no fueron encontrados' })
-  async batch(@CurrentUser() userId: Types.ObjectId, @Body() batchActionDto: BatchActionDto) {
+  async batch(@CurrentUser() userId: string, @Body() batchActionDto: BatchActionDto) {
     return this.snapshotService.batchAction(userId, batchActionDto);
   }
 }

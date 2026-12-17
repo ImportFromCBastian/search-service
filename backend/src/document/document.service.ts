@@ -16,7 +16,7 @@ export class DocumentService {
   ) {}
 
   async createCrawledDocument(data: {
-    userId: Types.ObjectId;
+    userId: string;
     siteId: Types.ObjectId;
     snapshotId: Types.ObjectId;
     name: string;
@@ -42,7 +42,7 @@ export class DocumentService {
     await this.documentModel.deleteMany({ snapshotId }).exec();
   }
 
-  async findAll(userId: Types.ObjectId, query: QueryDocumentDto) {
+  async findAll(userId: string, query: QueryDocumentDto) {
     const filter: Record<string, unknown> = { userId };
 
     // El formato de siteId y snapshotId ya fue validado por QueryDocumentDto (objectIdSchema)
@@ -82,7 +82,7 @@ export class DocumentService {
     };
   }
 
-  async findOne(userId: Types.ObjectId, id: Types.ObjectId) {
+  async findOne(userId: string, id: Types.ObjectId) {
     const doc = await this.documentModel.findOne({ _id: id, userId }).lean().exec();
 
     if (!doc) {
@@ -90,51 +90,6 @@ export class DocumentService {
     }
 
     return doc;
-  }
-
-  /**
-   * Búsqueda de keyphrases a través de las snapshot activas.
-   */
-  async searchPublic(siteId: Types.ObjectId, query: QueryDocumentDto) {
-    const site = await this.siteService.findById(siteId);
-
-    // Por defecto consulta el último snapshot completado del sitio
-    const filter: Record<string, unknown> = { siteId };
-
-    // El formato de snapshotId ya fue validado por QueryDocumentDto (objectIdSchema)
-    if (query.snapshotId) {
-      filter.snapshotId = new Types.ObjectId(query.snapshotId);
-    } else if (site.publishedSnapshotId) {
-      filter.snapshotId = site.publishedSnapshotId;
-    } else if (site.lastSnapshot?.snapshotId) {
-      filter.snapshotId = site.lastSnapshot.snapshotId;
-    }
-
-    if (query.q && query.q.trim().length > 0) {
-      const regex = new RegExp(normalizeQuery(query.q), 'i');
-      filter.$or = [{ name: regex }, { description: regex }, { url: regex }];
-    }
-
-    const skip = (query.page - 1) * query.limit;
-
-    const [items, total] = await Promise.all([
-      this.documentModel
-        .find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(query.limit)
-        .lean()
-        .exec(),
-      this.documentModel.countDocuments(filter).exec(),
-    ]);
-
-    return {
-      items,
-      total,
-      page: query.page,
-      limit: query.limit,
-      totalPages: Math.ceil(total / query.limit),
-    };
   }
 
   private buildSnippet(
@@ -168,7 +123,7 @@ export class DocumentService {
   /**
    * Búsqueda de una keyphrase entre los documentos del snapshot publicado de cada sitio del usuario.
    */
-  async search(userId: Types.ObjectId, query: SearchDocumentDto) {
+  async search(userId: string, query: SearchDocumentDto) {
     const sites = await this.siteService.findAllByUser(userId);
     const publishedSites = sites.filter((site) => site.publishedSnapshotId);
 
@@ -184,8 +139,8 @@ export class DocumentService {
 
     const siteMap = new Map<string, string>();
     const publishedSnapshotIds: Types.ObjectId[] = [];
-
     for (const site of publishedSites) {
+      console.log(site);
       siteMap.set(site._id.toString(), site.name);
       if (site.publishedSnapshotId) {
         siteMap.set(site.publishedSnapshotId.toString(), site.name);

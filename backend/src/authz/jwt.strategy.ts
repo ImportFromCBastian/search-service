@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
+import type { Request } from 'express';
 import { passportJwtSecret } from 'jwks-rsa';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import type { AuthUser } from './auth-user.interface';
@@ -8,6 +9,10 @@ import { UserIdentityResolver } from './user-identity-resolver';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
+  private readonly issuer: string;
+  private readonly audience: string;
+  private readonly jwtExtractor = ExtractJwt.fromAuthHeaderAsBearerToken();
+
   constructor(
     configService: ConfigService,
     private readonly userIdentityResolver: UserIdentityResolver,
@@ -28,10 +33,14 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       audience,
       issuer,
       algorithms: ['RS256'],
+      passReqToCallback: true,
     });
+
+    this.issuer = issuer;
+    this.audience = audience;
   }
 
-  validate(payload: Record<string, unknown>): AuthUser {
+  async validate(req: Request, payload: Record<string, unknown>): Promise<AuthUser> {
     if (!payload || typeof payload !== 'object') {
       throw new UnauthorizedException('Payload de token inválido');
     }
@@ -41,18 +50,19 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       throw new UnauthorizedException('Token inválido: claim "sub" requerido');
     }
 
-    // Soporte para claims personalizados de userId (namespace de la API o directo)
-    const customUserId =
-      (payload[`${process.env.AUTH0_AUDIENCE}/userId`] as string | undefined) ??
-      (payload.userId as string | undefined) ??
-      (payload.user_id as string | undefined);
+    const accessToken = this.jwtExtractor(req) ?? undefined;
 
-    const userId = this.userIdentityResolver.resolve(sub, customUserId);
+    const email = await this.userIdentityResolver.resolve({
+      payload,
+      accessToken,
+      issuer: this.issuer,
+      audience: this.audience,
+    });
 
     return {
-      userId,
+      userId: email,
+      email,
       sub,
-      email: typeof payload.email === 'string' ? payload.email : undefined,
       scope: typeof payload.scope === 'string' ? payload.scope : undefined,
       payload,
     };

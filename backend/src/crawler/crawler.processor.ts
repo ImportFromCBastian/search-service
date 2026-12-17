@@ -40,7 +40,6 @@ export class CrawlerProcessor extends WorkerHost {
     const { siteId, snapshotId, userId } = job.data;
     const siteObjectId = new Types.ObjectId(siteId);
     const snapshotObjectId = new Types.ObjectId(snapshotId);
-    const userObjectId = new Types.ObjectId(userId);
 
     const startedAt = new Date();
 
@@ -119,7 +118,7 @@ export class CrawlerProcessor extends WorkerHost {
 
         // 6. Persistencia del documento indexado
         await this.persistDocument({
-          userId: userObjectId,
+          userId,
           siteId: siteObjectId,
           snapshotId: snapshotObjectId,
           extractedData,

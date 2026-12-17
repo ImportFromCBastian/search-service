@@ -4,6 +4,8 @@ import { cookies } from 'next/headers'
 import { fetchJson } from '@/lib/fetchJson'
 import { ResultList } from './result-list'
 import { SearchForm } from './search-form'
+import { redirect } from 'next/navigation'
+import { auth0 } from '@/lib/auth0'
 
 export const metadata = {
   title: 'Buscador — Search Service',
@@ -19,6 +21,10 @@ interface SearchPageProps {
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
+  const session = await auth0.getSession()
+  if (!session) {
+    redirect('/') 
+  }
   const resolvedParams = await searchParams
   const q = resolvedParams?.q?.trim() || ''
   const page = Math.max(1, Number(resolvedParams?.page) || 1)

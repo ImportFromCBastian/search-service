@@ -10,7 +10,7 @@ export type CrawlInfoResponse = z.infer<typeof CrawlInfoResponseSchema>;
 
 export const DocumentResponseSchema = z.object({
   _id: z.string().describe('ID único del documento indexado'),
-  userId: z.string().describe('ID del usuario'),
+  userId: z.string().describe('Correo electrónico del usuario propietario'),
   siteId: z.string().describe('ID del sitio origen'),
   snapshotId: z.string().describe('ID del snapshot que generó el documento'),
   name: z.string().describe('Título o nombre del documento extraído'),

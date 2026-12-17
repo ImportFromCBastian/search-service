@@ -38,8 +38,8 @@ export class Snapshot {
   @Prop({ type: Types.ObjectId, ref: 'Site', required: true })
   siteId!: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, required: true })
-  userId!: Types.ObjectId;
+  @Prop({ type: String, required: true, trim: true, lowercase: true })
+  userId!: string;
 
   @Prop({ type: String, enum: [...SNAPSHOT_STATUSES], default: 'pending', required: true })
   status!: SnapshotStatus;

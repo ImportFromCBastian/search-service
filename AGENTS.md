@@ -156,7 +156,7 @@ User (Auth0)
 | `POST` | `/snapshots/batch` | Acción en lote (`{ ids, action: archive | unarchive | delete }`) |
 | `GET` | `/documents/search` | Búsqueda full-text (`?q=&page=&limit=`) |
 
-Los IDs de recursos son **MongoDB ObjectIds** (24 chars hex). El schema `objectIdSchema` en `shared` los valida.
+Los IDs de recursos (`siteId`, `snapshotId`, `documentId`) son **MongoDB ObjectIds** (24 chars hex) validados por `objectIdSchema` en `shared`, mientras que `userId` es el **correo electrónico unívoco** (`string`) extraído del token de Auth0.
 
 ---
 

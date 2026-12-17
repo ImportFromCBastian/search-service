@@ -37,7 +37,7 @@ export class SnapshotService {
 
   async createInitialForSite(data: {
     siteId: Types.ObjectId;
-    userId: Types.ObjectId;
+    userId: string;
     url: string;
     depth: number;
     frequency: string;
@@ -67,7 +67,7 @@ export class SnapshotService {
     return snapshot;
   }
 
-  async create(userId: Types.ObjectId, createSnapshotDto: CreateSnapshotDto) {
+  async create(userId: string, createSnapshotDto: CreateSnapshotDto) {
     const { siteId } = createSnapshotDto;
 
     const siteObjectId = new Types.ObjectId(siteId);
@@ -129,7 +129,7 @@ export class SnapshotService {
     return snapshot.toObject();
   }
 
-  async findAllBySite(userId: Types.ObjectId, siteId: Types.ObjectId, query: QuerySnapshotDto) {
+  async findAllBySite(userId: string, siteId: Types.ObjectId, query: QuerySnapshotDto) {
     const skip = (query.page - 1) * query.limit;
     const filter: QueryFilter<SnapshotDocument> = {
       siteId,
@@ -173,7 +173,7 @@ export class SnapshotService {
     };
   }
 
-  async findOne(userId: Types.ObjectId, id: Types.ObjectId) {
+  async findOne(userId: string, id: Types.ObjectId) {
     const snapshot = await this.snapshotModel.findOne({ _id: id, userId }).lean().exec();
 
     if (!snapshot) {
@@ -183,7 +183,7 @@ export class SnapshotService {
     return snapshot;
   }
 
-  async cancel(userId: Types.ObjectId, id: Types.ObjectId) {
+  async cancel(userId: string, id: Types.ObjectId) {
     const snapshot = await this.snapshotModel.findOne({ _id: id, userId }).exec();
 
     if (!snapshot) {
@@ -270,7 +270,7 @@ export class SnapshotService {
     await this.snapshotModel.deleteMany({ siteId }).exec();
   }
 
-  async remove(userId: Types.ObjectId, id: Types.ObjectId) {
+  async remove(userId: string, id: Types.ObjectId) {
     const snapshot = await this.snapshotModel.findOne({ _id: id, userId }).exec();
 
     if (!snapshot) {
@@ -299,7 +299,7 @@ export class SnapshotService {
    * Solo se puede publicar un snapshot con estado 'completed'.
    * Al publicar, se despublica automáticamente cualquier snapshot anterior del mismo sitio.
    */
-  async publish(userId: Types.ObjectId, id: Types.ObjectId) {
+  async publish(userId: string, id: Types.ObjectId) {
     const snapshot = await this.snapshotModel.findOne({ _id: id, userId }).exec();
 
     if (!snapshot) {
@@ -335,7 +335,7 @@ export class SnapshotService {
   /**
    * Despublica un snapshot, removiendo la fuente de búsqueda pública del sitio.
    */
-  async unpublish(userId: Types.ObjectId, id: Types.ObjectId) {
+  async unpublish(userId: string, id: Types.ObjectId) {
     const snapshot = await this.snapshotModel.findOne({ _id: id, userId }).exec();
 
     if (!snapshot) {
@@ -361,7 +361,7 @@ export class SnapshotService {
    * Ejecuta una acción en lote sobre múltiples snapshots del mismo usuario.
    * Acciones soportadas: archive, unarchive, delete.
    */
-  async batchAction(userId: Types.ObjectId, dto: BatchActionDto) {
+  async batchAction(userId: string, dto: BatchActionDto) {
     const ids = dto.ids.map((id) => new Types.ObjectId(id));
     const action = dto.action as BatchAction;
 

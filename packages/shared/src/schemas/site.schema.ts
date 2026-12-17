@@ -46,7 +46,7 @@ export type LastSnapshotSummaryResponse = z.infer<typeof LastSnapshotSummaryResp
 
 export const SiteResponseSchema = z.object({
   _id: z.string().describe('ID único del sitio'),
-  userId: z.string().describe('ID del usuario propietario'),
+  userId: z.string().describe('Correo electrónico del usuario propietario'),
   name: z.string().describe('Nombre descriptivo'),
   url: z.string().describe('URL raíz'),
   depth: z.number().describe('Nivel de profundidad'),

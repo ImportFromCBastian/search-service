@@ -5,8 +5,15 @@ import {
   TableProperties,
 } from 'lucide-react'
 import { ConfigCard } from './config-card'
+import { redirect } from 'next/navigation'
+import { auth0 } from '@/lib/auth0'
 
-export default function ConfigurationPage() {
+export default async function ConfigurationPage() {
+  const session = await auth0.getSession()
+  if (!session) {
+    redirect('/')
+  }
+  
   return (
     <div className="container py-8 max-w-4xl mx-auto space-y-6">
       <div className="space-y-2">
