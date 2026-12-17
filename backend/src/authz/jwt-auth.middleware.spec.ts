@@ -1,6 +1,5 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
-import { Types } from 'mongoose';
 import passport from 'passport';
 import type { AuthUser } from './auth-user.interface';
 import { JwtAuthMiddleware } from './jwt-auth.middleware';
@@ -26,10 +25,10 @@ describe('JwtAuthMiddleware', () => {
 
   it('should attach user to req.user and call next() on successful authentication', () => {
     const authUser: AuthUser = {
-      userId: new Types.ObjectId('66f000000000000000000001'),
+      userId: 'user@domain.com',
       sub: 'auth0|66f000000000000000000001',
       email: 'user@domain.com',
-      payload: { sub: 'auth0|66f000000000000000000001' },
+      payload: { sub: 'auth0|66f000000000000000000001', email: 'user@domain.com' },
     };
 
     jest.spyOn(passport, 'authenticate').mockImplementation(

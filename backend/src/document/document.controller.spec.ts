@@ -35,7 +35,7 @@ describe('DocumentController', () => {
   });
 
   it('should call documentService.search', async () => {
-    const userId = '66f000000000000000000001' as any;
+    const userId = 'user@example.com';
     const query = { q: 'test', page: 1, limit: 10 } as any;
     mockDocumentService.search.mockResolvedValue({
       items: [],

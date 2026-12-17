@@ -45,7 +45,7 @@ describe('DocumentService', () => {
         .fn()
         .mockResolvedValue([{ _id: 'site1', name: 'Site 1', publishedSnapshotId: null }]);
 
-      const result = await service.search(new Types.ObjectId(), {
+      const result = await service.search('user@example.com', {
         q: 'nest',
         page: 1,
         limit: 10,
@@ -94,7 +94,7 @@ describe('DocumentService', () => {
         exec: jest.fn().mockResolvedValue(1),
       });
 
-      const result = await service.search(new Types.ObjectId(), {
+      const result = await service.search('user@example.com', {
         q: 'NestJS',
         page: 1,
         limit: 10,
@@ -132,7 +132,7 @@ describe('DocumentService', () => {
         exec: jest.fn().mockResolvedValue(0),
       });
 
-      const result = await service.search(new Types.ObjectId(), {
+      const result = await service.search('user@example.com', {
         q: 'termino_inexistente',
         page: 1,
         limit: 10,
@@ -181,7 +181,7 @@ describe('DocumentService', () => {
         exec: jest.fn().mockResolvedValue(25),
       });
 
-      const result = await service.search(new Types.ObjectId(), {
+      const result = await service.search('user@example.com', {
         q: 'termino',
         page: 2,
         limit: 10,
@@ -228,7 +228,7 @@ describe('DocumentService', () => {
         exec: jest.fn().mockResolvedValue(1),
       });
 
-      const result = await service.search(new Types.ObjectId(), {
+      const result = await service.search('user@example.com', {
         q: 'titulo',
         page: 1,
         limit: 10,

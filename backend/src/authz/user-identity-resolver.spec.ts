@@ -1,89 +1,157 @@
-import { Types } from 'mongoose';
+import { UnauthorizedException } from '@nestjs/common';
 import {
-  CustomClaimStrategy,
-  DeterministicHashStrategy,
-  SubObjectIdStrategy,
+  NamespacedEmailClaimStrategy,
+  StandardEmailClaimStrategy,
+  SubEmailStrategy,
   UserIdentityResolver,
+  UserInfoEmailStrategy,
 } from './user-identity-resolver';
 
-describe('UserIdentityResolver & Strategies', () => {
+describe('UserIdentityResolver & Email Strategies', () => {
   let resolver: UserIdentityResolver;
 
   beforeEach(() => {
     resolver = new UserIdentityResolver();
   });
 
-  describe('CustomClaimStrategy', () => {
-    const strategy = new CustomClaimStrategy();
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
-    it('should support valid 24-hex ObjectId in customUserId', () => {
-      const validId = '66f000000000000000000001';
-      expect(strategy.supports('auth0|any', validId)).toBe(true);
-      expect(strategy.resolve('auth0|any', validId)).toEqual(new Types.ObjectId(validId));
+  describe('StandardEmailClaimStrategy', () => {
+    const strategy = new StandardEmailClaimStrategy();
+
+    it('should support and normalize standard email claim', () => {
+      const ctx = { payload: { email: '  User@Example.COM ' } };
+      expect(strategy.supports(ctx)).toBe(true);
+      expect(strategy.resolve(ctx)).toBe('user@example.com');
     });
 
-    it('should not support invalid or missing customUserId', () => {
-      expect(strategy.supports('auth0|any', undefined)).toBe(false);
-      expect(strategy.supports('auth0|any', 'invalid-id')).toBe(false);
+    it('should not support missing or malformed email', () => {
+      expect(strategy.supports({ payload: {} })).toBe(false);
+      expect(strategy.supports({ payload: { email: 'not-an-email' } })).toBe(false);
     });
   });
 
-  describe('SubObjectIdStrategy', () => {
-    const strategy = new SubObjectIdStrategy();
+  describe('NamespacedEmailClaimStrategy', () => {
+    const strategy = new NamespacedEmailClaimStrategy();
 
-    it('should support auth0 sub containing a 24-character hex ObjectId', () => {
-      const sub = 'auth0|66f000000000000000000001';
-      expect(strategy.supports(sub)).toBe(true);
-      expect(strategy.resolve(sub)).toEqual(new Types.ObjectId('66f000000000000000000001'));
+    it('should extract email from configured audience namespace claim', () => {
+      const ctx = {
+        audience: 'https://search-service-api.demo.com',
+        payload: {
+          'https://search-service-api.demo.com/email': 'Alice@Demo.com',
+        },
+      };
+      expect(strategy.supports(ctx)).toBe(true);
+      expect(strategy.resolve(ctx)).toBe('alice@demo.com');
     });
 
-    it('should support raw 24-character hex ObjectId as sub', () => {
-      const sub = '66f000000000000000000001';
-      expect(strategy.supports(sub)).toBe(true);
-      expect(strategy.resolve(sub)).toEqual(new Types.ObjectId(sub));
-    });
-
-    it('should not support non-hex or non-24 length sub', () => {
-      expect(strategy.supports('google-oauth2|109283746192837465')).toBe(false);
-      expect(strategy.supports('github|12345')).toBe(false);
-    });
-  });
-
-  describe('DeterministicHashStrategy', () => {
-    const strategy = new DeterministicHashStrategy();
-
-    it('should support any sub and produce a deterministic valid 24-hex ObjectId', () => {
-      const sub = 'google-oauth2|109283746192837465';
-      expect(strategy.supports()).toBe(true);
-
-      const id1 = strategy.resolve(sub);
-      const id2 = strategy.resolve(sub);
-
-      expect(Types.ObjectId.isValid(id1)).toBe(true);
-      expect(id1.toHexString()).toHaveLength(24);
-      expect(id1.equals(id2)).toBe(true);
+    it('should extract email from generic */email namespaced claim', () => {
+      const ctx = {
+        payload: {
+          'https://custom.app/email': 'bob@custom.org',
+        },
+      };
+      expect(strategy.supports(ctx)).toBe(true);
+      expect(strategy.resolve(ctx)).toBe('bob@custom.org');
     });
   });
 
-  describe('UserIdentityResolver polymorphism', () => {
-    it('should prioritize custom claim when present', () => {
-      const customId = '66f000000000000000000002';
-      const resolved = resolver.resolve('auth0|66f000000000000000000001', customId);
-      expect(resolved).toEqual(new Types.ObjectId(customId));
+  describe('SubEmailStrategy', () => {
+    const strategy = new SubEmailStrategy();
+
+    it('should extract email when sub contains an email address', () => {
+      const ctx = { payload: { sub: 'auth0|Carol@Example.com' } };
+      expect(strategy.supports(ctx)).toBe(true);
+      expect(strategy.resolve(ctx)).toBe('carol@example.com');
     });
 
-    it('should fallback to sub-extracted ObjectId when custom claim is absent', () => {
-      const resolved = resolver.resolve('auth0|66f000000000000000000001');
-      expect(resolved).toEqual(new Types.ObjectId('66f000000000000000000001'));
+    it('should not support non-email sub', () => {
+      expect(strategy.supports({ payload: { sub: 'google-oauth2|1234567890' } })).toBe(false);
+    });
+  });
+
+  describe('UserInfoEmailStrategy', () => {
+    it('should fetch email from Auth0 /userinfo and cache it per sub', async () => {
+      const strategy = new UserInfoEmailStrategy();
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => ({ email: 'FetchedUser@Example.com' }),
+      } as Response);
+
+      const ctx = {
+        accessToken: 'header.payload.signature',
+        issuer: 'https://tenant.us.auth0.com/',
+        payload: { sub: 'google-oauth2|123', exp: Math.floor(Date.now() / 1000) + 3600 },
+      };
+
+      expect(strategy.supports(ctx)).toBe(true);
+      const firstResult = await strategy.resolve(ctx);
+      const secondResult = await strategy.resolve(ctx);
+
+      expect(firstResult).toBe('fetcheduser@example.com');
+      expect(secondResult).toBe('fetcheduser@example.com');
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'https://tenant.us.auth0.com/userinfo',
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            Authorization: 'Bearer header.payload.signature',
+          }),
+        }),
+      );
     });
 
-    it('should fallback to deterministic hash for third-party providers like Google', () => {
-      const googleSub = 'google-oauth2|98765432101234567890';
-      const resolved1 = resolver.resolve(googleSub);
-      const resolved2 = resolver.resolve(googleSub);
+    it('should return null when /userinfo responds with non-ok status', async () => {
+      const strategy = new UserInfoEmailStrategy();
+      jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: false,
+        status: 401,
+      } as Response);
 
-      expect(Types.ObjectId.isValid(resolved1)).toBe(true);
-      expect(resolved1.equals(resolved2)).toBe(true);
+      const result = await strategy.resolve({
+        accessToken: 'bad.token.here',
+        issuer: 'https://tenant.us.auth0.com/',
+        payload: { sub: 'auth0|999' },
+      });
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('UserIdentityResolver chain', () => {
+    it('should prioritize standard email claim over /userinfo', async () => {
+      const fetchSpy = jest.spyOn(globalThis, 'fetch');
+
+      const resolved = await resolver.resolve({
+        payload: { sub: 'auth0|123', email: 'Primary@Example.com' },
+        accessToken: 'token',
+        issuer: 'https://tenant.us.auth0.com/',
+      });
+
+      expect(resolved).toBe('primary@example.com');
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('should fallback to namespaced claim when standard email is absent', async () => {
+      const resolved = await resolver.resolve({
+        payload: {
+          sub: 'auth0|123',
+          'https://search-service-api.demo.com/email': 'Namespaced@Example.com',
+        },
+        audience: 'https://search-service-api.demo.com',
+      });
+
+      expect(resolved).toBe('namespaced@example.com');
+    });
+
+    it('should throw UnauthorizedException when no strategy can resolve an email', async () => {
+      await expect(
+        resolver.resolve({
+          payload: { sub: 'auth0|123456' },
+        }),
+      ).rejects.toThrow(UnauthorizedException);
     });
   });
 });

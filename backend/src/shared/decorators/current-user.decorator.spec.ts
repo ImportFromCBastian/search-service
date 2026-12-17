@@ -1,6 +1,5 @@
 import type { ExecutionContext } from '@nestjs/common';
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
-import { Types } from 'mongoose';
 import type { AuthUser } from '../../authz/auth-user.interface';
 import { CurrentAuthUser, CurrentUser } from './current-user.decorator';
 
@@ -29,11 +28,11 @@ function getParamDecoratorFactoryWithArg(
 
 describe('CurrentUser Decorator', () => {
   const mockUser: AuthUser = {
-    userId: new Types.ObjectId('66f000000000000000000001'),
+    userId: 'test@search-service.com',
     sub: 'auth0|66f000000000000000000001',
     email: 'test@search-service.com',
     scope: 'read:sites',
-    payload: { sub: 'auth0|66f000000000000000000001' },
+    payload: { sub: 'auth0|66f000000000000000000001', email: 'test@search-service.com' },
   };
 
   const createMockContext = (user?: AuthUser, headers: Record<string, string> = {}) =>
@@ -46,12 +45,12 @@ describe('CurrentUser Decorator', () => {
       }),
     }) as unknown as ExecutionContext;
 
-  it('should return user.userId by default when called without arguments', () => {
+  it('should return user.userId (email) by default when called without arguments', () => {
     const factory = getParamDecoratorFactory(CurrentUser);
     const ctx = createMockContext(mockUser);
 
     const result = factory(undefined, ctx);
-    expect(result).toEqual(mockUser.userId);
+    expect(result).toBe('test@search-service.com');
   });
 
   it('should return specific property when property name is provided', () => {
@@ -62,7 +61,7 @@ describe('CurrentUser Decorator', () => {
 
     expect(subFactory('sub', ctx)).toBe(mockUser.sub);
     expect(emailFactory('email', ctx)).toBe(mockUser.email);
-    expect(userIdFactory('userId', ctx)).toEqual(mockUser.userId);
+    expect(userIdFactory('userId', ctx)).toBe(mockUser.userId);
   });
 
   it('should return the full AuthUser when "user" or "all" is specified', () => {
@@ -81,11 +80,11 @@ describe('CurrentUser Decorator', () => {
 
   it('should support development header fallback when NODE_ENV is not production', () => {
     const factory = getParamDecoratorFactory(CurrentUser);
-    const devId = '66f000000000000000000099';
-    const ctx = createMockContext(undefined, { 'x-user-id': devId });
+    const devEmail = 'Dev@Search-Service.com';
+    const ctx = createMockContext(undefined, { 'x-user-id': devEmail });
 
     const result = factory(undefined, ctx);
-    expect(result).toEqual(new Types.ObjectId(devId));
+    expect(result).toBe('dev@search-service.com');
   });
 
   it('should throw UnauthorizedException when user is not present and no dev header exists', () => {
