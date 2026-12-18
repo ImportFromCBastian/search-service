@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   env: {
     NEXT_PUBLIC_BACKEND_URL:
-      process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000',
+      process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost/backend',
   },
 }
 

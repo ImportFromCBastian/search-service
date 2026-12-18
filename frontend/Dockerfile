@@ -23,7 +23,7 @@ RUN pnpm --filter @search-service/shared build
 COPY frontend ./frontend
 RUN mkdir -p frontend/public
 ENV NEXT_TELEMETRY_DISABLED=1
-ARG NEXT_PUBLIC_BACKEND_URL=http://localhost:4000
+ARG NEXT_PUBLIC_BACKEND_URL
 ENV NEXT_PUBLIC_BACKEND_URL=$NEXT_PUBLIC_BACKEND_URL
 RUN pnpm --filter frontend build
 

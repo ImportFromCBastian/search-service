@@ -25,6 +25,7 @@ export default async function SitesPage({ searchParams }: SitesPageProps) {
     params: { page, limit },
     cache: 'no-store',
   })
+  console.log('success', success, 'data', data, 'error', error)
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-8 space-y-6">
