@@ -1,7 +1,5 @@
-import { AlertCircle, ArrowLeft, KeyRound } from 'lucide-react'
-import Link from 'next/link'
+import { AlertCircle } from 'lucide-react'
 import type { SiteDTO } from '@/app/sites/dto/site.dto'
-import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -11,6 +9,7 @@ import {
 } from '@/components/ui/card'
 import { fetchJson } from '@/lib/fetchJson'
 import { RegenerateKeyDialog } from './regenerate-key-dialog'
+import ApiKeyHeader from './api-key-header'
 
 export default async function ApiKeysPage() {
   const { success, data, error } = await fetchJson<SiteDTO>('/sites', {
@@ -20,33 +19,13 @@ export default async function ApiKeysPage() {
 
   return (
     <div className="container py-8 max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
-        <Link
-          href="/configuration"
-          className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="sr-only">Back to Configuration</span>
-        </Link>
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-primary/10 rounded-md text-primary">
-            <KeyRound className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">API Keys</h1>
-            <p className="text-muted-foreground">
-              Manage authentication keys for your sites.
-            </p>
-          </div>
-        </div>
-      </div>
+      <ApiKeyHeader/>
 
       <Card>
         <CardHeader>
           <CardTitle>Site API Keys</CardTitle>
           <CardDescription>
-            These keys are required to interact with the search service API for
-            each specific site.
+            Estas claves son necesarias para interactuar con la API del servicio de búsqueda para cada sitio específico.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -55,7 +34,7 @@ export default async function ApiKeysPage() {
               <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-sm font-medium text-destructive">
-                  Error loading sites
+                  Error cargando sites
                 </h4>
                 <p className="text-sm text-destructive/80">{error?.message}</p>
               </div>
@@ -64,7 +43,7 @@ export default async function ApiKeysPage() {
 
           {success && data && data.items.length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
-              <p>You haven't created any sites yet.</p>
+              <p>No has creado ningún sitio aún.</p>
             </div>
           )}
 

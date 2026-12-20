@@ -70,16 +70,16 @@ export default function DataUsagePage() {
           className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span className="sr-only">Back to Configuration</span>
+          <span className="sr-only">Volver a Configuracion</span>
         </Link>
         <div className="flex items-center gap-3">
           <div className="p-2 bg-primary/10 rounded-md text-primary">
             <Database className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Data & Usage</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Almacenamiento & Uso de Datos</h1>
             <p className="text-muted-foreground">
-              Manage data stored on this device.
+              Gestiona los datos almacenados en este dispositivo.
             </p>
           </div>
         </div>
@@ -89,30 +89,30 @@ export default function DataUsagePage() {
         <CardHeader>
           <CardTitle>Local Storage</CardTitle>
           <CardDescription>
-            This application stores some data locally in your browser to
-            remember your preferences.
+            Esta aplicación almacena algunos datos localmente en tu navegador para
+            recordar tus preferencias.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex justify-between items-center py-2 border-b">
-            <span className="font-medium">Settings Data</span>
+            <span className="font-medium">Ajustes de Datos</span>
             <span className="text-muted-foreground">
               {formatBytes(dataSize)}
             </span>
           </div>
           <p className="text-sm text-muted-foreground">
-            This data includes your accessibility settings, table preferences,
-            and other UI state. It is stored locally and never sent to our
-            servers, except for necessary functional cookies.
+            Estos datos incluyen tus ajustes de accesibilidad, preferencias de tablas,
+            y otro estado de la interfaz de usuario. Se almacena localmente y nunca se envía a nuestros
+            servidores, excepto por las cookies funcionales necesarias.
           </p>
         </CardContent>
         <CardFooter className="bg-muted/50 flex justify-between items-center py-4">
           <span className="text-sm font-medium">
-            Reset all local preferences
+            Resetear todos los ajustes locales
           </span>
           <Button variant="destructive" onClick={handleReset} className="gap-2">
             <Trash2 className="w-4 h-4" />
-            Clear Data
+            Limpiar Datos
           </Button>
         </CardFooter>
       </Card>

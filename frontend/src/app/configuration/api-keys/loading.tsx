@@ -7,26 +7,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import ApiKeyHeader from './api-key-header'
 
 export default function ApiKeysLoading() {
   return (
     <div className="container py-8 max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
-        <Link
-          href="/configuration"
-          className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="sr-only">Back to Configuration</span>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">API Keys</h1>
-          <p className="text-muted-foreground">
-            Manage authentication keys for your sites.
-          </p>
-        </div>
-      </div>
-
+      <ApiKeyHeader/>
       <Card>
         <CardHeader>
           <CardTitle>Site API Keys</CardTitle>

@@ -44,16 +44,16 @@ export default function AccessibilityPage() {
           className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span className="sr-only">Back to Configuration</span>
+          <span className="sr-only">Volver a Configuracion</span>
         </Link>
         <div className="flex items-center gap-3">
           <div className="p-2 bg-primary/10 rounded-md text-primary">
             <Accessibility className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Accessibility</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Accesibilidad</h1>
             <p className="text-muted-foreground">
-              Manage your viewing preferences.
+              Ajusta tus preferencias de accesibilidad para mejorar la experiencia de usuario.
             </p>
           </div>
         </div>
@@ -61,16 +61,16 @@ export default function AccessibilityPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Display Settings</CardTitle>
-          <CardDescription>Adjust how the application looks.</CardDescription>
+          <CardTitle>Configuracion de pantalla</CardTitle>
+          <CardDescription>Ajusta como se muestra la aplicacion.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="font-scale">Text Size</Label>
+                <Label htmlFor="font-scale">Tamaño de texto</Label>
                 <p className="text-sm text-muted-foreground">
-                  Increase the font size of the application.
+                  Incrementa o disminuye el tamaño del texto en la aplicacion.
                 </p>
               </div>
               <Select
@@ -102,9 +102,9 @@ export default function AccessibilityPage() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="high-contrast">High Contrast</Label>
+                <Label htmlFor="high-contrast">Alto Contraste</Label>
                 <p className="text-sm text-muted-foreground">
-                  Use high contrast colors for better readability.
+                  Usa colores de alto contraste para mejorar la legibilidad.
                 </p>
               </div>
               <Switch
@@ -118,9 +118,9 @@ export default function AccessibilityPage() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="reduce-motion">Reduce Motion</Label>
+                <Label htmlFor="reduce-motion">Reducir Movimiento</Label>
                 <p className="text-sm text-muted-foreground">
-                  Minimize animations and transitions.
+                  Reduce animaciones y transiciones para minimizar el movimiento en la interfaz.
                 </p>
               </div>
               <Switch
@@ -134,9 +134,9 @@ export default function AccessibilityPage() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="underline-links">Underline Links</Label>
+                <Label htmlFor="underline-links">Subrayar Links</Label>
                 <p className="text-sm text-muted-foreground">
-                  Always underline links to make them easier to identify.
+                  Siempre subrayar links para hacerlos más fáciles de identificar.
                 </p>
               </div>
               <Switch

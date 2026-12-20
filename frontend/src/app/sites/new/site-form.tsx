@@ -104,11 +104,7 @@ export function SiteForm() {
           </div>
           <p className="text-xs text-muted-foreground">
             Por seguridad, esta clave en texto plano se muestra{' '}
-            <strong>únicamente en este momento</strong>. Utilízala en el header{' '}
-            <code className="bg-muted px-1 py-0.5 rounded text-foreground font-mono">
-              x-api-key
-            </code>{' '}
-            para consultar la API pública de búsqueda.
+            <strong>únicamente en este momento</strong>.
           </p>
           <div className="flex items-center gap-2">
             <code className="flex-1 rounded-md bg-background px-3 py-2 text-xs font-mono text-foreground border border-border overflow-x-auto">
@@ -214,7 +210,7 @@ export function SiteForm() {
             />
             <p className="text-[11px] text-muted-foreground">
               1 = solo página inicial. Niveles superiores siguen enlaces
-              salientes.
+              salientes (se deciden por la seccion page resolver).
             </p>
             {errors.depth && (
               <p className="text-xs text-destructive">{errors.depth.message}</p>

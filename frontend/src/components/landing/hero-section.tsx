@@ -103,17 +103,6 @@ export function HeroSection() {
               <ArrowRight className="h-4 w-4" />
             </Button>
           </a>
-
-          <a href="#demo">
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-12 px-7 text-base font-semibold gap-2 border-border hover:bg-secondary/60"
-            >
-              <Play className="h-4 w-4 fill-current" />
-              <span>Explorar Consola Interactiva</span>
-            </Button>
-          </a>
         </div>
 
         {/* Métricas de Rendimiento Renderizadas Declarativamente */}
