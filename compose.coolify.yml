@@ -1,16 +1,16 @@
 services:
-  nginx:
+  est3-nginx:
     build:
       context: ./nginx
       dockerfile: Dockerfile
     expose:
       - "80"
     depends_on:
-      - backend
-      - frontend
+      - est3-backend
+      - est3-frontend
     restart: unless-stopped
 
-  redis:
+  est3-redis:
     image: redis:7-alpine
     volumes:
       - redis_data:/data
@@ -22,7 +22,7 @@ services:
       start_period: 5s
     restart: unless-stopped
 
-  backend:
+  est3-backend:
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -32,17 +32,17 @@ services:
       NODE_ENV: production
       PORT: 4000
       MONGODB_URI: ${MONGODB_URI:?MONGODB_URI is required}
-      REDIS_HOST: redis
+      REDIS_HOST: est3-redis
       REDIS_PORT: 6379
       AUTH0_DOMAIN: ${AUTH0_DOMAIN:?AUTH0_DOMAIN is required}
       AUTH0_ISSUER_URL: https://${AUTH0_DOMAIN}/
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:?AUTH0_AUDIENCE is required}
     depends_on:
-      redis:
+      est3-redis:
         condition: service_healthy
     restart: unless-stopped
 
-  frontend:
+  est3-frontend:
     build:
       context: .
       dockerfile: frontend/Dockerfile
@@ -54,7 +54,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       HOSTNAME: 0.0.0.0
-      BACKEND_URL: http://backend:4000
+      BACKEND_URL: http://est3-backend:4000
       NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:?NEXT_PUBLIC_BACKEND_URL is required}
       APP_BASE_URL: ${APP_BASE_URL:?APP_BASE_URL is required}
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:?AUTH0_AUDIENCE is required}
@@ -63,8 +63,8 @@ services:
       AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:?AUTH0_CLIENT_SECRET is required}
       AUTH0_SECRET: ${AUTH0_SECRET:?AUTH0_SECRET is required}
     depends_on:
-      - backend
+      - est3-backend
     restart: unless-stopped
 
 volumes:
-  redis_data: 
+  redis_data:
