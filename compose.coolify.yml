@@ -5,6 +5,8 @@ services:
       dockerfile: Dockerfile
     expose:
       - "80"
+    networks:
+      - default
     depends_on:
       - est3-backend
       - est3-frontend
@@ -14,6 +16,8 @@ services:
     image: redis:7-alpine
     volumes:
       - redis_data:/data
+    networks:
+      - default
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -28,6 +32,9 @@ services:
       dockerfile: backend/Dockerfile
     expose:
       - "4000"
+    networks:
+      - default
+      - coolify
     environment:
       NODE_ENV: production
       PORT: 4000
@@ -50,6 +57,8 @@ services:
         NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:?NEXT_PUBLIC_BACKEND_URL is required}
     expose:
       - "3000"
+    networks:
+      - default
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -65,6 +74,10 @@ services:
     depends_on:
       - est3-backend
     restart: unless-stopped
+
+networks:
+  coolify:
+    external: true
 
 volumes:
   redis_data:
