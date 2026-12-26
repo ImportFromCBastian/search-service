@@ -140,7 +140,6 @@ export class DocumentService {
     const siteMap = new Map<string, string>();
     const publishedSnapshotIds: Types.ObjectId[] = [];
     for (const site of publishedSites) {
-      console.log(site);
       siteMap.set(site._id.toString(), site.name);
       if (site.publishedSnapshotId) {
         siteMap.set(site.publishedSnapshotId.toString(), site.name);

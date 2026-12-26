@@ -1,5 +1,5 @@
-import { Search } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { auth0 } from '@/lib/auth0'
 import UserProfileSection from '../profile/user-profile-section'
 import { NavLinks } from './nav-links'
@@ -22,17 +22,22 @@ export default async function NavBar() {
   )
 }
 
-function LogoSection() {
+export function LogoSection() {
   return (
     <div className="flex items-center">
       <Link
         href="/"
         className="flex items-center gap-2 text-lg font-bold text-foreground transition-opacity hover:opacity-85"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-          <Search className="h-4 w-4" />
-        </span>
-        <span>Search Service</span>
+        <Image 
+          width={56}
+          height={56}
+          priority
+          className="h-12 w-12 md:h-14 md:w-14 object-contain" 
+          src="/search-service-symbol.svg" 
+          alt="Logo" 
+        />
+        <span className="sm:flex hidden">search<p className="text-primary">{ '  ' }service</p></span>
       </Link>
     </div>
   )

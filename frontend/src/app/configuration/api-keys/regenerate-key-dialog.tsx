@@ -38,10 +38,10 @@ export function RegenerateKeyDialog({
       if (result.success && result.data) {
         setNewKey(result.data.apiKey)
       } else {
-        console.error(result.error)
+        // nothing to do, the error will be handled by the action
       }
     } catch (e) {
-      console.error(e)
+      // Manejar error
     } finally {
       setLoading(false)
     }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Search Service S mark">
+      <defs><linearGradient id="ssGradient" x1="28" y1="28" x2="169" y2="174" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2563EB"/><stop offset="0.56" stop-color="#087AF5"/><stop offset="1" stop-color="#18C8D2"/>
+    </linearGradient></defs>
+      <path d="M 151 30 L 49 69 Q 29 77 49 86 L 145 119 Q 164 126 145 135 L 53 177" fill="none" stroke="url(#ssGradient)" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="151" cy="30" r="13.5" fill="#F8FAFC" stroke="#2563EB" stroke-width="5"/>
+      <circle cx="53" cy="177" r="13.5" fill="#F8FAFC" stroke="#2563EB" stroke-width="5"/>
+    </svg>

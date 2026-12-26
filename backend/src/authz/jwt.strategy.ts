@@ -20,7 +20,6 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     const rawIssuer = configService.get<string>('AUTH0_ISSUER_URL', '');
     const issuer = rawIssuer.endsWith('/') ? rawIssuer : `${rawIssuer}/`;
     const audience = configService.get<string>('AUTH0_AUDIENCE', '');
-    console.log('JWKS_URI:', `${issuer}.well-known/jwks.json`, 'ISSUER:', issuer);
     super({
       secretOrKeyProvider: passportJwtSecret({
         cache: true,

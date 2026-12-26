@@ -1,10 +1,10 @@
 'use client'
 
 import { ArrowRight, LogIn, Search } from 'lucide-react'
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Button } from '@/components/ui/button'
+import { LogoSection } from '../layout/nav-bar'
 
 const NAV_LINKS = [
   { href: '#caracteristicas', label: 'Características' },
@@ -48,15 +48,7 @@ export function LandingHeader() {
       >
         <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           {/* Logo Marca */}
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 font-bold text-lg text-foreground transition-opacity hover:opacity-90"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-md shadow-primary/20">
-              <Search className="h-4 w-4 stroke-[2.5]" />
-            </span>
-            <span>Search Service</span>
-          </Link>
+          <LogoSection/>
 
           {/* Enlaces de Navegación Suave */}
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-muted-foreground">

@@ -96,7 +96,6 @@ export async function fetchJson<T>(
         requestBody = body as BodyInit
       }
     }
-    console.log(url,"esta es la url pegada al backend")
     const response = await fetch(url, {
       ...restOptions,
       headers: requestHeaders,
